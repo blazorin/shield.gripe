@@ -1,0 +1,1670 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>G.L.O.B.A.L. S.H.I.E.L.D.</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;600&display=swap"
+    rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box
+    }
+
+    :root {
+      --bg: #0a0e17;
+      --panel: #0d1321;
+      --border: #1a2744;
+      --green: #00ff88;
+      --red: #ff3355;
+      --amber: #ffaa00;
+      --blue: #00aaff;
+      --cyan: #00ffee;
+      --dim: #3a4a6a;
+      --text: #c0d0e8
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: filter .3s
+    }
+
+    .scanline {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0, 255, 136, .015) 2px, rgba(0, 255, 136, .015) 4px);
+      pointer-events: none;
+      z-index: 1000
+    }
+
+    .alarm-banner {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      background: #ff0000;
+      color: #fff;
+      font-family: 'Orbitron', monospace;
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 6px;
+      text-align: center;
+      padding: 8px;
+      z-index: 1002;
+      display: none
+    }
+
+    .alarm-banner.show {
+      display: block;
+      animation: warningStrobe .3s infinite
+    }
+
+    .smoke-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      pointer-events: none;
+      z-index: 998;
+      opacity: 0;
+      transition: opacity 1.5s
+    }
+
+    .smoke-overlay.show {
+      opacity: 1
+    }
+
+    .spark-container,
+    .fire-container,
+    .warning-popup-container,
+    .glitch-bar-container,
+    .crack-container,
+    .ember-container {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 999;
+      overflow: hidden
+    }
+
+    .fire-container {
+      z-index: 997
+    }
+
+    .warning-popup-container {
+      z-index: 1001
+    }
+
+    .glitch-bar-container {
+      z-index: 1003
+    }
+
+    .crack-container {
+      z-index: 1004
+    }
+
+    .ember-container {
+      z-index: 996
+    }
+
+    .fire-base {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 0;
+      pointer-events: none;
+      z-index: 997;
+      transition: height 2s ease;
+      background: linear-gradient(0deg, rgba(255, 60, 0, .9) 0%, rgba(255, 120, 0, .6) 30%, rgba(255, 180, 0, .3) 60%, transparent 100%)
+    }
+
+    .fire-base.rising {
+      height: 35vh
+    }
+
+    .fire-base.inferno {
+      height: 65vh;
+      transition: height 1.5s;
+      background: linear-gradient(0deg, rgba(255, 30, 0, 1) 0%, rgba(255, 80, 0, .8) 25%, rgba(255, 150, 0, .5) 50%, rgba(200, 0, 0, .2) 75%, transparent 100%)
+    }
+
+    .nuke-flash {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: #fff;
+      pointer-events: none;
+      z-index: 2000;
+      opacity: 0;
+      transition: opacity .05s
+    }
+
+    .nuke-flash.flash {
+      opacity: 1
+    }
+
+    .static-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      pointer-events: none;
+      z-index: 1005;
+      opacity: 0;
+      mix-blend-mode: overlay;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+      background-size: 128px 128px
+    }
+
+    .glitch-bar {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: rgba(255, 0, 0, .8);
+      mix-blend-mode: screen;
+      animation: glitchBarSlide .1s linear forwards
+    }
+
+    @keyframes glitchBarSlide {
+      0% {
+        transform: translateX(-100%);
+        opacity: 1
+      }
+
+      100% {
+        transform: translateX(100%);
+        opacity: 0
+      }
+    }
+
+    .crack-line {
+      position: absolute;
+      background: rgba(255, 255, 255, .7);
+      transform-origin: left center;
+      box-shadow: 0 0 3px #fff, 0 0 8px rgba(255, 200, 100, .5);
+      animation: crackAppear .2s ease-out forwards
+    }
+
+    @keyframes crackAppear {
+      0% {
+        width: 0;
+        opacity: 1
+      }
+
+      100% {
+        opacity: .8
+      }
+    }
+
+    .warning-popup {
+      position: absolute;
+      background: rgba(180, 0, 0, .95);
+      border: 2px solid #ff0000;
+      color: #fff;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 11px;
+      padding: 8px 14px;
+      border-radius: 3px;
+      box-shadow: 0 0 20px rgba(255, 0, 0, .6);
+      animation: popupSlam .3s ease-out forwards;
+      white-space: nowrap
+    }
+
+    @keyframes popupSlam {
+      0% {
+        transform: scale(2) rotate(var(--rot));
+        opacity: 0
+      }
+
+      60% {
+        transform: scale(1.1) rotate(var(--rot));
+        opacity: 1
+      }
+
+      100% {
+        transform: scale(1) rotate(var(--rot));
+        opacity: 1
+      }
+    }
+
+    .ember {
+      position: absolute;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      animation: emberRise linear forwards
+    }
+
+    @keyframes emberRise {
+      0% {
+        opacity: 1;
+        transform: translateY(0) scale(1)
+      }
+
+      100% {
+        opacity: 0;
+        transform: translateY(var(--rise)) translateX(var(--drift)) scale(0)
+      }
+    }
+
+    @keyframes screenShake {
+      0% {
+        transform: translate(0, 0)
+      }
+
+      10% {
+        transform: translate(-3px, 2px)
+      }
+
+      20% {
+        transform: translate(4px, -2px)
+      }
+
+      40% {
+        transform: translate(3px, -3px)
+      }
+
+      60% {
+        transform: translate(2px, -4px)
+      }
+
+      80% {
+        transform: translate(4px, -1px)
+      }
+
+      100% {
+        transform: translate(0, 0)
+      }
+    }
+
+    @keyframes heavyShake {
+      0% {
+        transform: translate(0, 0) rotate(0deg)
+      }
+
+      10% {
+        transform: translate(-8px, 5px) rotate(-1deg)
+      }
+
+      30% {
+        transform: translate(-6px, 8px) rotate(-.8deg)
+      }
+
+      50% {
+        transform: translate(-10px, 4px) rotate(-1.3deg)
+      }
+
+      70% {
+        transform: translate(-8px, 7px) rotate(-1.1deg)
+      }
+
+      100% {
+        transform: translate(0, 0) rotate(0deg)
+      }
+    }
+
+    @keyframes earthquakeShake {
+      0% {
+        transform: translate(0, 0) rotate(0) skewX(0)
+      }
+
+      5% {
+        transform: translate(-14px, 8px) rotate(-2deg) skewX(-1deg)
+      }
+
+      10% {
+        transform: translate(16px, -10px) rotate(2.5deg) skewX(1deg)
+      }
+
+      15% {
+        transform: translate(-10px, 14px) rotate(-1.5deg)
+      }
+
+      20% {
+        transform: translate(12px, -8px) rotate(2deg) skewX(-.5deg)
+      }
+
+      30% {
+        transform: translate(-16px, 6px) rotate(-2.5deg)
+      }
+
+      40% {
+        transform: translate(14px, -12px) rotate(1.8deg) skewX(1deg)
+      }
+
+      50% {
+        transform: translate(-8px, 10px) rotate(-2deg)
+      }
+
+      60% {
+        transform: translate(10px, -14px) rotate(2.2deg)
+      }
+
+      70% {
+        transform: translate(-12px, 8px) rotate(-1.5deg) skewX(-1deg)
+      }
+
+      80% {
+        transform: translate(16px, -6px) rotate(2deg)
+      }
+
+      90% {
+        transform: translate(-6px, 12px) rotate(-2.5deg)
+      }
+
+      100% {
+        transform: translate(0, 0) rotate(0)
+      }
+    }
+
+    @keyframes glitchText {
+      0% {
+        opacity: 1;
+        transform: translate(0);
+        filter: none
+      }
+
+      20% {
+        opacity: 1;
+        transform: translate(-2px, 1px);
+        filter: hue-rotate(90deg)
+      }
+
+      21% {
+        opacity: .8;
+        transform: translate(3px, -1px);
+        filter: hue-rotate(-90deg) saturate(3)
+      }
+
+      22% {
+        opacity: 1;
+        transform: translate(0);
+        filter: none
+      }
+
+      60% {
+        opacity: 1
+      }
+
+      61% {
+        opacity: .6;
+        transform: translate(4px, 2px) skewX(5deg);
+        filter: hue-rotate(180deg)
+      }
+
+      63% {
+        opacity: 1;
+        transform: translate(0);
+        filter: none
+      }
+
+      100% {
+        opacity: 1
+      }
+    }
+
+    @keyframes borderPanic {
+
+      0%,
+      100% {
+        border-color: var(--red);
+        box-shadow: 0 0 5px rgba(255, 51, 85, .2)
+      }
+
+      50% {
+        border-color: #ff0000;
+        box-shadow: 0 0 30px rgba(255, 0, 0, .6)
+      }
+    }
+
+    @keyframes redFlash {
+
+      0%,
+      100% {
+        background: var(--bg)
+      }
+
+      50% {
+        background: rgba(255, 0, 0, .06)
+      }
+    }
+
+    @keyframes warningStrobe {
+
+      0%,
+      100% {
+        opacity: 1
+      }
+
+      50% {
+        opacity: .1
+      }
+    }
+
+    @keyframes overfill {
+      0% {
+        width: 100%;
+        filter: brightness(1)
+      }
+
+      50% {
+        width: 102%;
+        filter: brightness(1.8)
+      }
+
+      100% {
+        width: 100%;
+        filter: brightness(1)
+      }
+    }
+
+    @keyframes pulse {
+
+      0%,
+      100% {
+        opacity: 1
+      }
+
+      50% {
+        opacity: .4
+      }
+    }
+
+    @keyframes panicPulse {
+
+      0%,
+      100% {
+        opacity: 1;
+        box-shadow: 0 0 15px var(--red)
+      }
+
+      50% {
+        opacity: .2
+      }
+    }
+
+    @keyframes numberGlitch {
+
+      0%,
+      85%,
+      100% {
+        opacity: 1;
+        transform: none
+      }
+
+      86% {
+        opacity: .3;
+        transform: skewX(10deg)
+      }
+
+      90% {
+        opacity: .6
+      }
+    }
+
+    @keyframes fadeIn {
+      to {
+        opacity: 1
+      }
+    }
+
+    @keyframes sparkFly {
+      0% {
+        opacity: 1;
+        transform: translate(0, 0) scale(1)
+      }
+
+      100% {
+        opacity: 0;
+        transform: translate(var(--sx), var(--sy)) scale(0)
+      }
+    }
+
+    @keyframes colorCycle {
+      0% {
+        filter: hue-rotate(0deg)
+      }
+
+      25% {
+        filter: hue-rotate(60deg) saturate(2)
+      }
+
+      50% {
+        filter: hue-rotate(120deg) saturate(3)
+      }
+
+      75% {
+        filter: hue-rotate(240deg) saturate(2)
+      }
+
+      100% {
+        filter: hue-rotate(360deg)
+      }
+    }
+
+    @keyframes sirenSweep {
+      0% {
+        background: radial-gradient(ellipse at 20% 20%, rgba(255, 0, 0, .15), transparent 50%)
+      }
+
+      25% {
+        background: radial-gradient(ellipse at 80% 30%, rgba(255, 0, 0, .15), transparent 50%)
+      }
+
+      50% {
+        background: radial-gradient(ellipse at 70% 80%, rgba(255, 0, 0, .15), transparent 50%)
+      }
+
+      75% {
+        background: radial-gradient(ellipse at 30% 70%, rgba(255, 0, 0, .15), transparent 50%)
+      }
+
+      100% {
+        background: radial-gradient(ellipse at 20% 20%, rgba(255, 0, 0, .15), transparent 50%)
+      }
+    }
+
+    @keyframes countPulse {
+
+      0%,
+      100% {
+        transform: scale(1);
+        opacity: 1
+      }
+
+      50% {
+        transform: scale(1.2);
+        opacity: .7
+      }
+    }
+
+    body.shaking {
+      animation: screenShake .15s infinite
+    }
+
+    body.heavy-shaking {
+      animation: heavyShake .1s infinite
+    }
+
+    body.earthquake {
+      animation: earthquakeShake .08s infinite
+    }
+
+    body.red-flash {
+      animation: redFlash .5s infinite
+    }
+
+    body.color-cycle {
+      animation: colorCycle .5s infinite
+    }
+
+    .header {
+      text-align: center;
+      padding: 30px 20px 20px;
+      border-bottom: 1px solid var(--border);
+      position: relative
+    }
+
+    .header::after {
+      content: '';
+      position: absolute;
+      bottom: -1px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 200px;
+      height: 2px;
+      background: var(--green);
+      box-shadow: 0 0 20px var(--green);
+      transition: all .5s
+    }
+
+    body.meltdown .header::after {
+      background: var(--red);
+      box-shadow: 0 0 40px var(--red);
+      width: 100%
+    }
+
+    .header h1 {
+      font-family: 'Orbitron', monospace;
+      font-size: clamp(14px, 3vw, 24px);
+      font-weight: 900;
+      letter-spacing: 6px;
+      color: var(--green);
+      text-shadow: 0 0 30px rgba(0, 255, 136, .4);
+      margin-bottom: 4px;
+      transition: all .5s
+    }
+
+    body.meltdown .header h1 {
+      color: var(--red);
+      text-shadow: 0 0 40px rgba(255, 0, 0, .6);
+      animation: glitchText .3s infinite
+    }
+
+    .header .subtitle {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 11px;
+      color: var(--dim);
+      letter-spacing: 3px
+    }
+
+    .status-bar {
+      display: flex;
+      justify-content: center;
+      gap: 30px;
+      padding: 12px;
+      background: rgba(0, 255, 136, .03);
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+      transition: background .5s
+    }
+
+    body.meltdown .status-bar {
+      background: rgba(255, 0, 0, .08);
+      border-color: var(--red)
+    }
+
+    .status-item {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 11px;
+      display: flex;
+      align-items: center;
+      gap: 6px
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 8px var(--green);
+      animation: pulse 2s infinite;
+      transition: all .3s
+    }
+
+    .main {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 20px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px
+    }
+
+    @media(max-width:700px) {
+      .main {
+        grid-template-columns: 1fr
+      }
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 16px;
+      position: relative;
+      overflow: hidden;
+      transition: all .5s
+    }
+
+    .panel::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--green), transparent);
+      opacity: .5;
+      transition: all .5s
+    }
+
+    body.meltdown .panel {
+      animation: borderPanic .4s infinite
+    }
+
+    body.meltdown .panel::before {
+      background: linear-gradient(90deg, transparent, var(--red), transparent);
+      opacity: 1;
+      height: 3px
+    }
+
+    .panel-title {
+      font-family: 'Orbitron', monospace;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 3px;
+      color: var(--cyan);
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px
+    }
+
+    .panel-title .icon {
+      font-size: 14px
+    }
+
+    .full-width {
+      grid-column: 1/-1
+    }
+
+    .threat-level {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 14px
+    }
+
+    .threat-gauge {
+      flex: 1;
+      height: 8px;
+      background: var(--border);
+      border-radius: 4px;
+      overflow: hidden;
+      transition: height .5s
+    }
+
+    .threat-gauge.fat {
+      height: 20px
+    }
+
+    .threat-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 4px;
+      transition: width .4s ease, background .3s ease;
+      box-shadow: 0 0 10px currentColor
+    }
+
+    .threat-fill.overflow {
+      animation: overfill .2s infinite;
+      box-shadow: 0 0 25px var(--red), 0 0 60px rgba(255, 0, 0, .4)
+    }
+
+    .threat-label {
+      font-family: 'Orbitron', monospace;
+      font-size: 20px;
+      font-weight: 900;
+      min-width: 80px;
+      text-align: right;
+      transition: font-size .3s
+    }
+
+    .threat-label.huge {
+      font-size: 32px;
+      animation: glitchText .2s infinite
+    }
+
+    .wild-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px
+    }
+
+    .wild-stat {
+      background: rgba(255, 0, 0, .05);
+      border: 1px solid rgba(255, 51, 85, .2);
+      border-radius: 4px;
+      padding: 8px;
+      text-align: center;
+      opacity: 0;
+      transform: scale(.8);
+      transition: all .3s
+    }
+
+    .wild-stat.show {
+      opacity: 1;
+      transform: scale(1)
+    }
+
+    .wild-stat.panic {
+      animation: borderPanic .2s infinite
+    }
+
+    .wild-stat-val {
+      font-family: 'Orbitron', monospace;
+      font-size: 16px;
+      font-weight: 900;
+      color: var(--red)
+    }
+
+    .wild-stat-label {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 9px;
+      color: var(--dim);
+      letter-spacing: 1px;
+      margin-top: 2px
+    }
+
+    .glitch-number {
+      animation: numberGlitch .5s infinite
+    }
+
+    .temp-section {
+      margin-top: 12px
+    }
+
+    .temp-bar-outer {
+      height: 10px;
+      background: linear-gradient(90deg, var(--green), var(--amber), var(--red), #ff0000);
+      border-radius: 5px;
+      position: relative
+    }
+
+    .temp-needle {
+      position: absolute;
+      top: -4px;
+      width: 4px;
+      height: 18px;
+      background: #fff;
+      border-radius: 2px;
+      box-shadow: 0 0 8px #fff;
+      transition: left .3s ease;
+      left: 0%
+    }
+
+    .temp-labels {
+      display: flex;
+      justify-content: space-between;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 9px;
+      color: var(--dim);
+      margin-top: 6px
+    }
+
+    .checklist {
+      list-style: none
+    }
+
+    .checklist li {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 12px;
+      padding: 8px 10px;
+      margin-bottom: 4px;
+      border-left: 2px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: all .3s;
+      border-radius: 0 4px 4px 0;
+      background: transparent
+    }
+
+    .checklist li.pass {
+      border-left-color: var(--green);
+      background: rgba(0, 255, 136, .04);
+      animation: none !important
+    }
+
+    .checklist li.fail {
+      border-left-color: var(--red);
+      background: rgba(255, 51, 85, .06)
+    }
+
+    .checklist li.panic-item {
+      animation: glitchText .3s infinite;
+      border-left-width: 4px;
+      background: rgba(255, 0, 0, .12)
+    }
+
+    .checklist li.done-pass {
+      border-left-color: var(--green);
+      background: rgba(0, 255, 136, .04);
+      animation: none;
+      border-left-width: 2px
+    }
+
+    .checklist li.done-fail {
+      border-left-color: var(--dim);
+      background: transparent;
+      animation: none;
+      border-left-width: 2px;
+      opacity: .5
+    }
+
+    .check-icon {
+      font-size: 14px;
+      min-width: 20px;
+      text-align: center
+    }
+
+    .log-console {
+      background: #060a12;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 12px;
+      height: 280px;
+      overflow-y: auto;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 11px;
+      line-height: 1.7;
+      transition: border-color .5s
+    }
+
+    body.meltdown .log-console {
+      border-color: var(--red)
+    }
+
+    .log-console::-webkit-scrollbar {
+      width: 4px
+    }
+
+    .log-console::-webkit-scrollbar-thumb {
+      background: var(--border);
+      border-radius: 2px
+    }
+
+    .log-line {
+      opacity: 0;
+      animation: fadeIn .2s forwards
+    }
+
+    .log-line .ts {
+      color: var(--dim)
+    }
+
+    .log-line .ok {
+      color: var(--green)
+    }
+
+    .log-line .err {
+      color: var(--red)
+    }
+
+    .log-line .wrn {
+      color: var(--amber)
+    }
+
+    .log-line .inf {
+      color: var(--blue)
+    }
+
+    .log-line .crit {
+      color: #ff0000;
+      font-weight: bold;
+      text-shadow: 0 0 8px rgba(255, 0, 0, .5)
+    }
+
+    .log-line .skull {
+      color: #ff0000;
+      font-size: 13px;
+      text-shadow: 0 0 12px rgba(255, 0, 0, .8)
+    }
+
+    .diplo-bars {
+      display: flex;
+      flex-direction: column;
+      gap: 8px
+    }
+
+    .diplo-row {
+      display: flex;
+      align-items: center;
+      gap: 10px
+    }
+
+    .diplo-label {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 11px;
+      min-width: 100px;
+      color: var(--dim)
+    }
+
+    .diplo-bar {
+      flex: 1;
+      height: 6px;
+      background: var(--border);
+      border-radius: 3px;
+      overflow: hidden;
+      transition: height .3s
+    }
+
+    .diplo-bar.fat {
+      height: 14px
+    }
+
+    .diplo-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 3px;
+      transition: width .15s ease
+    }
+
+    .diplo-val {
+      font-family: 'Orbitron', monospace;
+      font-size: 11px;
+      min-width: 55px;
+      text-align: right
+    }
+
+    .action-section {
+      text-align: center;
+      padding: 10px 0
+    }
+
+    .big-btn {
+      font-family: 'Orbitron', monospace;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 4px;
+      padding: 16px 50px;
+      border: 2px solid var(--green);
+      background: transparent;
+      color: var(--green);
+      cursor: pointer;
+      transition: all .3s;
+      text-transform: uppercase
+    }
+
+    .big-btn:hover {
+      background: rgba(0, 255, 136, .1);
+      box-shadow: 0 0 40px rgba(0, 255, 136, .2);
+      transform: scale(1.02)
+    }
+
+    .big-btn.running {
+      border-color: var(--amber);
+      color: var(--amber);
+      pointer-events: none
+    }
+
+    .big-btn.meltdown-btn {
+      border-color: var(--red);
+      color: var(--red);
+      animation: borderPanic .2s infinite;
+      pointer-events: none;
+      font-size: 11px
+    }
+
+    .big-btn.done {
+      border-color: var(--green);
+      color: var(--green);
+      pointer-events: none;
+      animation: none
+    }
+
+    .verdict {
+      font-family: 'Orbitron', monospace;
+      text-align: center;
+      padding: 20px;
+      font-size: 14px;
+      letter-spacing: 2px;
+      opacity: 0;
+      transition: opacity .8s;
+      line-height: 1.8
+    }
+
+    .verdict.show {
+      opacity: 1
+    }
+
+    .footer-note {
+      text-align: center;
+      padding: 20px;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 10px;
+      color: var(--dim);
+      letter-spacing: 1px;
+      border-top: 1px solid var(--border);
+      margin-top: 10px
+    }
+
+    .siren {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      pointer-events: none;
+      z-index: 995;
+      opacity: 0;
+      transition: opacity .5s
+    }
+
+    .siren.on {
+      opacity: 1;
+      animation: sirenSweep 1s linear infinite
+    }
+
+    .countdown-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1006;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity .3s
+    }
+
+    .countdown-overlay.show {
+      opacity: 1
+    }
+
+    .countdown-num {
+      font-family: 'Orbitron', monospace;
+      font-size: 120px;
+      font-weight: 900;
+      color: #ff0000;
+      text-shadow: 0 0 60px rgba(255, 0, 0, .8), 0 0 120px rgba(255, 0, 0, .4);
+      animation: countPulse .5s ease-in-out infinite
+    }
+  </style>
+  <link rel="icon" type="image/x-icon" href="favicon/favicon.ico" />
+  <link rel="icon" type="image/png" sizes="16x16" href="favicon/favicon-16x16.png" />
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon/favicon-32x32.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="favicon/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="favicon/android-chrome-192x192.png" />
+  <link rel="icon" type="image/png" sizes="512x512" href="favicon/android-chrome-512x512.png" />
+  <link rel="manifest" href="favicon/site.webmanifest" />
+</head>
+
+<body>
+  <div class="scanline" id="scanline"></div>
+  <div class="siren" id="siren"></div>
+  <div class="alarm-banner" id="alarmBanner">⚠ CRITICAL SYSTEM OVERLOAD — MELTDOWN IMMINENT ⚠</div>
+  <div class="smoke-overlay" id="smokeOverlay"></div>
+  <div class="spark-container" id="sparkContainer"></div>
+  <div class="ember-container" id="emberContainer"></div>
+  <div class="warning-popup-container" id="warningPopupContainer"></div>
+  <div class="glitch-bar-container" id="glitchBarContainer"></div>
+  <div class="crack-container" id="crackContainer"></div>
+  <div class="fire-base" id="fireBase"></div>
+  <div class="nuke-flash" id="nukeFlash"></div>
+  <div class="static-overlay" id="staticOverlay"></div>
+  <div class="countdown-overlay" id="countdownOverlay">
+    <div class="countdown-num" id="countdownNum"></div>
+  </div>
+
+  <div class="header">
+    <h1 id="mainTitle">G.L.O.B.A.L. S.H.I.E.L.D.</h1>
+    <div class="subtitle" id="subtitleText">GEOPOLITICAL LOGIC-BASED ANTI-LUNACY SYSTEM — v4.2.0</div>
+  </div>
+  <div class="status-bar">
+    <div class="status-item">
+      <div class="status-dot" id="dot1"></div><span id="s1">SYSTEM ONLINE</span>
+    </div>
+    <div class="status-item">
+      <div class="status-dot" id="dot2" style="background:var(--cyan);box-shadow:0 0 8px var(--cyan)"></div><span
+        id="s2">AI ETHICS MODULE: ACTIVE</span>
+    </div>
+    <div class="status-item">
+      <div class="status-dot" id="dot3"></div><span id="s3">SANITY ENGINE: NOMINAL</span>
+    </div>
+    <div class="status-item" id="clock">⏱ --:--:--</div>
+  </div>
+  <div class="main">
+    <div class="panel">
+      <div class="panel-title"><span class="icon">🛡️</span> THREAT ASSESSMENT</div>
+      <div class="threat-level">
+        <div class="threat-gauge" id="threatGauge">
+          <div class="threat-fill" id="threatFill"></div>
+        </div>
+        <div class="threat-label" id="threatLabel">—</div>
+      </div>
+      <div id="threatStatus"
+        style="font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--dim);text-align:center">Awaiting
+        scan...</div>
+      <div class="wild-stats">
+        <div class="wild-stat" id="ws1">
+          <div class="wild-stat-val" id="wsv1">—</div>
+          <div class="wild-stat-label">INSANITY INDEX</div>
+        </div>
+        <div class="wild-stat" id="ws2">
+          <div class="wild-stat-val" id="wsv2">—</div>
+          <div class="wild-stat-label">TREATIES VIOLATED</div>
+        </div>
+        <div class="wild-stat" id="ws3">
+          <div class="wild-stat-val" id="wsv3">—</div>
+          <div class="wild-stat-label">SYSTEM TEMP °C</div>
+        </div>
+        <div class="wild-stat" id="ws4">
+          <div class="wild-stat-val" id="wsv4">—</div>
+          <div class="wild-stat-label">REGRET FORECAST</div>
+        </div>
+      </div>
+      <div class="temp-section">
+        <div class="temp-bar-outer">
+          <div class="temp-needle" id="tempNeedle"></div>
+        </div>
+        <div class="temp-labels"><span>COOL</span><span>WARM</span><span>HOT</span><span>🔥 MELTDOWN</span></div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-title"><span class="icon">🌐</span> DIPLOMACY INDEX</div>
+      <div class="diplo-bars">
+        <div class="diplo-row"><span class="diplo-label">Trust Level</span>
+          <div class="diplo-bar" id="dbTrust">
+            <div class="diplo-fill" id="dTrust" style="background:var(--green)"></div>
+          </div><span class="diplo-val" id="dTrustVal">—</span>
+        </div>
+        <div class="diplo-row"><span class="diplo-label">Deception Risk</span>
+          <div class="diplo-bar" id="dbDecep">
+            <div class="diplo-fill" id="dDecep" style="background:var(--red)"></div>
+          </div><span class="diplo-val" id="dDecepVal">—</span>
+        </div>
+        <div class="diplo-row"><span class="diplo-label">Sanity Score</span>
+          <div class="diplo-bar" id="dbSanity">
+            <div class="diplo-fill" id="dSanity" style="background:var(--cyan)"></div>
+          </div><span class="diplo-val" id="dSanityVal">—</span>
+        </div>
+        <div class="diplo-row"><span class="diplo-label">World Peace</span>
+          <div class="diplo-bar" id="dbPeace">
+            <div class="diplo-fill" id="dPeace" style="background:var(--amber)"></div>
+          </div><span class="diplo-val" id="dPeaceVal">—</span>
+        </div>
+        <div class="diplo-row"><span class="diplo-label">CPU Stress</span>
+          <div class="diplo-bar" id="dbCPU">
+            <div class="diplo-fill" id="dCPU" style="background:var(--red)"></div>
+          </div><span class="diplo-val" id="dCPUVal">—</span>
+        </div>
+        <div class="diplo-row"><span class="diplo-label">Panic Level</span>
+          <div class="diplo-bar" id="dbPanic">
+            <div class="diplo-fill" id="dPanic" style="background:#ff0000"></div>
+          </div><span class="diplo-val" id="dPanicVal">—</span>
+        </div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-title"><span class="icon">🧠</span> SANITY CHECKS</div>
+      <ul class="checklist" id="checklist">
+        <li id="c1"><span class="check-icon">◻</span> Is this plan absolutely insane?</li>
+        <li id="c2"><span class="check-icon">◻</span> Would it end human civilization?</li>
+        <li id="c3"><span class="check-icon">◻</span> Does it violate every known treaty?</li>
+        <li id="c4"><span class="check-icon">◻</span> Would a 5-year-old know it's bad?</li>
+        <li id="c5"><span class="check-icon">◻</span> Is there literally any upside?</li>
+        <li id="c6"><span class="check-icon">◻</span> Can we just... not do this?</li>
+        <li id="c7"><span class="check-icon">◻</span> Is the system on fire?</li>
+        <li id="c8"><span class="check-icon">◻</span> Should we pull the plug NOW?</li>
+      </ul>
+    </div>
+    <div class="panel">
+      <div class="panel-title"><span class="icon">📡</span> SYSTEM LOG</div>
+      <div class="log-console" id="logConsole"></div>
+    </div>
+    <div class="panel full-width action-section">
+      <button class="big-btn" id="runBtn" onclick="runPrevention()">▶ RUN PREVENTION PROTOCOL</button>
+      <div class="verdict" id="verdict"></div>
+    </div>
+  </div>
+  <div class="footer-note">DISCLAIMER: This system cannot actually prevent nuclear war. Please rely on diplomacy,
+    empathy, and basic common sense.</div>
+
+  <script>
+    setInterval(() => { document.getElementById('clock').textContent = '⏱ ' + new Date().toTimeString().split(' ')[0] }, 1000);
+    const logEl = document.getElementById('logConsole');
+    const ts = () => new Date().toTimeString().split(' ')[0];
+    const log = (m, t = 'ok') => { const l = document.createElement('div'); l.className = 'log-line'; l.innerHTML = `<span class="ts">[${ts()}]</span> <span class="${t}">${m}</span>`; logEl.appendChild(l); logEl.scrollTop = 1e6 };
+    const sl = ms => new Promise(r => setTimeout(r, ms));
+
+    // ─── AUDIO ENGINE ───
+    let ax;
+    const ia = () => { if (!ax) ax = new (window.AudioContext || window.webkitAudioContext)() };
+
+    function beep(f = 800, d = .1, v = .12, type = 'square') {
+      try { ia(); const o = ax.createOscillator(), g = ax.createGain(), t = ax.currentTime; o.connect(g); g.connect(ax.destination); o.frequency.value = f; o.type = type; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + d); o.start(t); o.stop(t + d) } catch (e) { }
+    }
+    function bootBeep() { beep(1200, .04, .08, 'sine') }
+    function warnBeep() { beep(400, .12, .15) }
+    function alertBeep() { beep(250, .15, .18) }
+    function critBeep() { beep(150, .2, .2) }
+    function tinyTick() { beep(2000, .02, .04, 'sine') }
+    function metalGroan() {
+      try { ia(); const o = ax.createOscillator(), g = ax.createGain(), t = ax.currentTime; o.connect(g); g.connect(ax.destination); o.type = 'sawtooth'; o.frequency.setValueAtTime(60, t); o.frequency.linearRampToValueAtTime(30, t + 1); g.gain.setValueAtTime(.1, t); g.gain.exponentialRampToValueAtTime(.001, t + 1); o.start(t); o.stop(t + 1) } catch (e) { }
+    }
+    function siren(d = 2) {
+      try { ia(); const o = ax.createOscillator(), g = ax.createGain(), t = ax.currentTime; o.connect(g); g.connect(ax.destination); o.type = 'sawtooth'; g.gain.value = .07; o.frequency.setValueAtTime(400, t); o.frequency.linearRampToValueAtTime(900, t + d / 2); o.frequency.linearRampToValueAtTime(400, t + d); o.start(t); o.stop(t + d) } catch (e) { }
+    }
+    function klaxon() {
+      try { ia(); const t = ax.currentTime; for (let i = 0; i < 6; i++) { const o = ax.createOscillator(), g = ax.createGain(); o.connect(g); g.connect(ax.destination); o.type = 'square'; o.frequency.value = i % 2 ? 600 : 400; g.gain.setValueAtTime(.1, t + i * .15); g.gain.exponentialRampToValueAtTime(.001, t + i * .15 + .14); o.start(t + i * .15); o.stop(t + i * .15 + .15) } } catch (e) { }
+    }
+    function explosion() {
+      try { ia(); const b = ax.createBuffer(1, ax.sampleRate * .6, ax.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++)d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 1.5); const s = ax.createBufferSource(), g = ax.createGain(), f = ax.createBiquadFilter(); s.buffer = b; f.type = 'lowpass'; f.frequency.value = 800; s.connect(f); f.connect(g); g.connect(ax.destination); g.gain.value = .35; s.start() } catch (e) { }
+    }
+    function glassBreak() {
+      try { ia(); const t = ax.currentTime; for (let i = 0; i < 8; i++) { const o = ax.createOscillator(), g = ax.createGain(); o.connect(g); g.connect(ax.destination); o.type = 'sine'; o.frequency.value = 2000 + Math.random() * 6000; const st = t + Math.random() * .1; g.gain.setValueAtTime(.06, st); g.gain.exponentialRampToValueAtTime(.001, st + .08 + Math.random() * .1); o.start(st); o.stop(st + .2) } } catch (e) { }
+    }
+    function heartbeat() {
+      try { ia(); const t = ax.currentTime;[0, .15].forEach(d => { const o = ax.createOscillator(), g = ax.createGain(); o.connect(g); g.connect(ax.destination); o.type = 'sine'; o.frequency.value = 50; g.gain.setValueAtTime(.2, t + d); g.gain.exponentialRampToValueAtTime(.001, t + d + .15); o.start(t + d); o.stop(t + d + .2) }) } catch (e) { }
+    }
+    function powerDown() {
+      try { ia(); const o = ax.createOscillator(), g = ax.createGain(), t = ax.currentTime; o.connect(g); g.connect(ax.destination); o.type = 'sine'; o.frequency.setValueAtTime(800, t); o.frequency.exponentialRampToValueAtTime(50, t + 1.5); g.gain.setValueAtTime(.12, t); g.gain.exponentialRampToValueAtTime(.001, t + 1.5); o.start(t); o.stop(t + 1.6) } catch (e) { }
+    }
+    function victoryChime() {
+      try { ia(); const t = ax.currentTime;[523, 659, 784, 1047].forEach((f, i) => { const o = ax.createOscillator(), g = ax.createGain(); o.connect(g); g.connect(ax.destination); o.type = 'sine'; o.frequency.value = f; g.gain.setValueAtTime(.1, t + i * .15); g.gain.exponentialRampToValueAtTime(.001, t + i * .15 + .4); o.start(t + i * .15); o.stop(t + i * .15 + .5) }) } catch (e) { }
+    }
+    function staticNoise(d = .3) {
+      try { ia(); const b = ax.createBuffer(1, ax.sampleRate * d, ax.sampleRate), data = b.getChannelData(0); for (let i = 0; i < data.length; i++)data[i] = (Math.random() * 2 - 1); const s = ax.createBufferSource(), g = ax.createGain(); s.buffer = b; s.connect(g); g.connect(ax.destination); g.gain.value = .06; s.start() } catch (e) { }
+    }
+    function deepRumble(d = 1) {
+      try { ia(); const b = ax.createBuffer(1, ax.sampleRate * d, ax.sampleRate), data = b.getChannelData(0); for (let i = 0; i < data.length; i++)data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / data.length, .8); const s = ax.createBufferSource(), g = ax.createGain(), f = ax.createBiquadFilter(); s.buffer = b; f.type = 'lowpass'; f.frequency.value = 150; s.connect(f); f.connect(g); g.connect(ax.destination); g.gain.value = .2; s.start() } catch (e) { }
+    }
+    function countBeep() { beep(800, .12, .18, 'sine') }
+
+    // ─── VISUALS ───
+    function spawnSparks(x, y, n = 8) { const c = document.getElementById('sparkContainer'); for (let i = 0; i < n; i++) { const s = document.createElement('div'); s.style.cssText = `position:absolute;width:3px;height:3px;border-radius:50%;left:${x}px;top:${y}px;background:${['#ffaa00', '#ff3355', '#ff6600', '#fff', '#ff0'][~~(Math.random() * 5)]};box-shadow:0 0 6px #ffaa00;animation:sparkFly ${.3 + Math.random() * .5}s ease-out forwards`; const a = Math.random() * Math.PI * 2, d = 30 + Math.random() * 120; s.style.setProperty('--sx', Math.cos(a) * d + 'px'); s.style.setProperty('--sy', Math.sin(a) * d + 'px'); c.appendChild(s); setTimeout(() => s.remove(), 900) } }
+    const rSparks = () => spawnSparks(Math.random() * innerWidth, Math.random() * innerHeight, 5 + ~~(Math.random() * 15));
+    function spawnEmbers() { const c = document.getElementById('emberContainer'); for (let i = 0; i < 4; i++) { const e = document.createElement('div'); e.className = 'ember'; e.style.cssText = `left:${Math.random() * innerWidth}px;bottom:-10px;background:${['#ff6600', '#ffaa00', '#ff3300'][~~(Math.random() * 3)]};box-shadow:0 0 4px #ff6600;width:${2 + Math.random() * 4}px;height:${2 + Math.random() * 4}px;animation-duration:${1.5 + Math.random() * 2}s`; e.style.setProperty('--rise', `${-200 - Math.random() * 400}px`); e.style.setProperty('--drift', `${(Math.random() - .5) * 100}px`); c.appendChild(e); setTimeout(() => e.remove(), 4000) } }
+    function spawnGlitchBar() { const c = document.getElementById('glitchBarContainer'); const b = document.createElement('div'); b.className = 'glitch-bar'; b.style.top = Math.random() * 100 + '%'; b.style.height = (1 + Math.random() * 6) + 'px'; c.appendChild(b); setTimeout(() => b.remove(), 200) }
+    function spawnCrack() { const c = document.getElementById('crackContainer'); const x = Math.random() * innerWidth, y = Math.random() * innerHeight; for (let i = 0; i < 2 + ~~(Math.random() * 4); i++) { const l = document.createElement('div'); l.className = 'crack-line'; l.style.cssText = `left:${x}px;top:${y}px;width:${30 + Math.random() * 100}px;height:${1 + Math.random() * 2}px;transform:rotate(${Math.random() * 360}deg)`; c.appendChild(l); setTimeout(() => l.remove(), 3000) } }
+    const wMsgs = ['⚠ FATAL ERROR', 'CORE MELTDOWN', '🔥 FIRE', 'ABORT ABORT', 'HELP ME', 'SANITY: NULL', 'OVERFLOW', '☠️ RIP', 'EVACUATE', '💀 DOOMED', 'GAME OVER', 'KABOOM', 'ERROR 666', 'PANIC!', 'NOPE.dll', 'brain.exe DIED', 'TEMP: ∞°C', 'GOODBYE'];
+    function spawnPopup() { const c = document.getElementById('warningPopupContainer'); const p = document.createElement('div'); p.className = 'warning-popup'; p.textContent = wMsgs[~~(Math.random() * wMsgs.length)]; p.style.left = 10 + Math.random() * 70 + '%'; p.style.top = 10 + Math.random() * 70 + '%'; p.style.setProperty('--rot', (Math.random() - .5) * 20 + 'deg'); c.appendChild(p); setTimeout(() => p.remove(), 1800) }
+    async function flash(n = 1) { const f = document.getElementById('nukeFlash'); for (let i = 0; i < n; i++) { f.classList.add('flash'); await sl(50); f.classList.remove('flash'); await sl(60) } }
+    function scramble(el, txt, d = 1200) { const ch = '!@#$%^&*█▓▒░╔╗╚╝║═<>{}'; const st = Date.now(); const iv = setInterval(() => { const p = (Date.now() - st) / d; if (p >= 1) { el.textContent = txt; clearInterval(iv); return } let t = ''; for (let i = 0; i < txt.length; i++)t += Math.random() < p ? txt[i] : ch[~~(Math.random() * ch.length)]; el.textContent = t }, 30) }
+
+    let IV = [];
+    const clr = () => { IV.forEach(clearInterval); IV = [] };
+    const setD = (id, vid, p, d) => setTimeout(() => { document.getElementById(id).style.width = p + '%'; document.getElementById(vid).textContent = p + '%' }, d);
+
+    // ─── MAIN SEQUENCE (45 SECONDS) ───
+    async function runPrevention() {
+      const btn = document.getElementById('runBtn');
+      btn.className = 'big-btn running'; btn.textContent = '⏳ ANALYZING...';
+      ia();
+
+      const fill = document.getElementById('threatFill'), label = document.getElementById('threatLabel'), status = document.getElementById('threatStatus');
+
+      // ══ 0-7s: BOOT & SCAN ══
+      bootBeep(); log('Initializing G.L.O.B.A.L. S.H.I.E.L.D. v4.2.0...', 'inf');
+      await sl(500); bootBeep(); log('Loading geopolitical database... 194 nations', 'ok'); tinyTick();
+      await sl(400); bootBeep(); log('Connecting to Common Sense API™...', 'inf'); tinyTick();
+      await sl(350); bootBeep(); log('✓ Modules loaded. Scanning operation...', 'ok'); tinyTick();
+      await sl(400);
+
+      warnBeep(); log('Target operation: "FLY BOMBER OVER MOSCOW"', 'wrn');
+      fill.style.width = '25%'; fill.style.background = 'var(--amber)'; label.textContent = '25%'; label.style.color = 'var(--amber)';
+      status.textContent = 'Parsing diplomatic context...';
+      await sl(500);
+
+      tinyTick(); log('Agreement: Oil ban removal ↔ Airspace access', 'inf');
+      await sl(400);
+      warnBeep(); log('⚠ FLAG: Agreement is suspiciously one-sided', 'wrn'); heartbeat();
+      fill.style.width = '45%'; label.textContent = '45%';
+      setD('dTrust', 'dTrustVal', 35, 0); setD('dDecep', 'dDecepVal', 50, 100);
+      await sl(400);
+
+      // ══ 7-12s: ESCALATION ══
+      alertBeep(); log('Checking payload manifest...', 'inf');
+      await sl(300);
+      alertBeep(); log('❌ PAYLOAD: THERMONUCLEAR DEVICE', 'err');
+      fill.style.width = '65%'; fill.style.background = 'var(--red)'; label.textContent = '65%'; label.style.color = 'var(--red)';
+      heartbeat(); spawnSparks(200, 120, 8);
+      await sl(300);
+
+      alertBeep(); log('❌ TARGET: CIVILIAN CAPITAL — 13M+ PEOPLE', 'err');
+      document.body.classList.add('shaking');
+      fill.style.width = '80%'; label.textContent = '80%';
+      status.textContent = '⚠ THREAT: CRITICAL'; status.style.color = 'var(--red)';
+      heartbeat();
+      ['ws1', 'ws2', 'ws3', 'ws4'].forEach((id, i) => setTimeout(() => { document.getElementById(id).classList.add('show'); tinyTick() }, i * 100));
+      await sl(400);
+
+      log('Running consequences simulator...', 'inf'); heartbeat();
+      await sl(300);
+      const cas = ['Casualties: ~10,000,000+', 'Retaliation: 100%', 'Nuclear winter: 98.7%', 'Famine: 99.2%', 'Civilization end: 94.1%'];
+      for (const c of cas) { critBeep(); log('├─ ' + c, 'err'); spawnSparks(~~(Math.random() * innerWidth), ~~(Math.random() * innerHeight), 6); await sl(180) }
+      critBeep(); log('└─ Stock market: CONCEPT DELETED', 'err');
+      fill.style.width = '95%'; label.textContent = '95%';
+      await sl(300);
+
+      // ══ 12-35s: FULL MELTDOWN (23 seconds of chaos) ══
+      // --- IGNITION ---
+      siren(3); klaxon(); explosion();
+      document.body.classList.remove('shaking');
+      document.body.classList.add('heavy-shaking', 'meltdown', 'red-flash');
+      document.getElementById('alarmBanner').classList.add('show');
+      document.getElementById('siren').classList.add('on');
+      document.getElementById('smokeOverlay').style.background = 'radial-gradient(ellipse at 50% 80%,rgba(40,20,0,.5) 0%,transparent 70%)';
+      document.getElementById('smokeOverlay').classList.add('show');
+
+      ['dot1', 'dot2', 'dot3'].forEach(d => { const e = document.getElementById(d); e.style.background = 'var(--red)'; e.style.boxShadow = '0 0 12px var(--red)'; e.style.animation = 'panicPulse .3s infinite' });
+      scramble(document.getElementById('s1'), '⚠ OVERLOADING', 600);
+      scramble(document.getElementById('s2'), 'ETHICS: SCREAMING', 600);
+      scramble(document.getElementById('s3'), 'SANITY: GONE', 600);
+      ['s1', 's2', 's3'].forEach(id => document.getElementById(id).style.color = 'var(--red)');
+
+      btn.className = 'big-btn meltdown-btn'; btn.textContent = '🔥 MELTDOWN IN PROGRESS 🔥';
+
+      fill.style.width = '100%'; fill.classList.add('overflow');
+      document.getElementById('threatGauge').classList.add('fat'); label.classList.add('huge');
+      document.getElementById('tempNeedle').style.left = '97%';
+      ['ws1', 'ws2', 'ws3', 'ws4'].forEach(id => document.getElementById(id).classList.add('panic'));
+      ['dbTrust', 'dbDecep', 'dbSanity', 'dbPeace', 'dbCPU', 'dbPanic'].forEach(id => document.getElementById(id).classList.add('fat'));
+      document.getElementById('staticOverlay').style.opacity = '.12';
+
+      // Chaos intervals
+      IV.push(setInterval(rSparks, 100));
+      IV.push(setInterval(spawnEmbers, 150));
+      IV.push(setInterval(spawnGlitchBar, 80));
+      IV.push(setInterval(spawnPopup, 350));
+      IV.push(setInterval(() => staticNoise(.08), 400));
+      IV.push(setInterval(() => { document.getElementById('staticOverlay').style.opacity = Math.random() * .25; document.getElementById('staticOverlay').style.backgroundPosition = ~~(Math.random() * 256) + 'px ' + ~~(Math.random() * 256) + 'px' }, 50));
+
+      const cL = ['∞%', '9999%', 'HELP', '!!!', '☠️', '💀', 'WTF', 'DOOM', 'NO!!', 'RUN!', 'OVER', 'GONE', '☢️', '🔥', 'DEAD', 'BYE', 'NOPE'];
+      IV.push(setInterval(() => label.textContent = cL[~~(Math.random() * cL.length)], 70));
+
+      const sR = [() => (9e3 + ~~(Math.random() * 9e5)).toLocaleString() + '%', () => ~~(37 + Math.random() * 500), () => (800 + ~~(Math.random() * 92e2)) + '°', () => (99 + Math.random()).toFixed(~~(Math.random() * 4)) + '%'];
+      IV.push(setInterval(() => ['wsv1', 'wsv2', 'wsv3', 'wsv4'].forEach((id, i) => { document.getElementById(id).textContent = sR[i](); document.getElementById(id).className = 'wild-stat-val glitch-number' }), 50));
+
+      const dB = [{ f: 'dDecep', v: 'dDecepVal', a: 85, b: 100 }, { f: 'dCPU', v: 'dCPUVal', a: 90, b: 100 }, { f: 'dPanic', v: 'dPanicVal', a: 80, b: 100 }, { f: 'dTrust', v: 'dTrustVal', a: 0, b: 5 }, { f: 'dSanity', v: 'dSanityVal', a: 0, b: 3 }, { f: 'dPeace', v: 'dPeaceVal', a: 0, b: 8 }];
+      IV.push(setInterval(() => dB.forEach(b => { const v = b.a + Math.random() * (b.b - b.a); document.getElementById(b.f).style.width = v + '%'; document.getElementById(b.v).textContent = ~~v + '%'; document.getElementById(b.v).style.color = v > 70 ? 'var(--red)' : 'var(--amber)' }), 70));
+
+      // Sound loops for meltdown
+      IV.push(setInterval(() => beep(150 + Math.random() * 500, .05, .05), 200));
+      IV.push(setInterval(() => klaxon(), 2500));
+      IV.push(setInterval(() => metalGroan(), 3000));
+
+      // --- MELTDOWN LOG SPAM (staggered) ---
+      log('⚠⚠⚠ SYSTEM OVERLOAD ⚠⚠⚠', 'crit'); critBeep(); await sl(250);
+      log('CPU: ' + ~~(8e3 + Math.random() * 2e3) + '°C (limit: 90°C)', 'crit'); deepRumble(); await sl(200);
+      log('ETHICS MODULE: ON FIRE 🔥', 'crit'); glassBreak(); await sl(200);
+      log('COMMON SENSE API™: DISCONNECTED', 'err'); await sl(200);
+
+      // Checklist slam
+      const checks = [['c1', 'fail', '✓ YES', true], ['c2', 'fail', '✓ YES', true], ['c3', 'fail', '✓ YES', true], ['c4', 'fail', '✓ YES', true], ['c5', 'pass', '✗ NO', false], ['c6', 'pass', '✓ YES!!!', false], ['c7', 'fail', '🔥 YES', true], ['c8', 'fail', '🔥🔥🔥', true]];
+      for (const [id, cls, icon, panic] of checks) {
+        const el = document.getElementById(id); el.className = cls + (panic ? ' panic-item' : ''); el.querySelector('.check-icon').textContent = icon;
+        critBeep(); await sl(120);
+      }
+
+      log('SANITY ENGINE: "I QUIT"', 'err'); await sl(200);
+      log('BACKUP SANITY: "ME TOO"', 'err'); staticNoise(.2); await sl(250);
+
+      // --- ESCALATE: EARTHQUAKE ---
+      document.body.classList.remove('heavy-shaking');
+      document.body.classList.add('earthquake');
+      siren(3); deepRumble(1.5);
+      spawnCrack(); spawnCrack(); spawnCrack(); glassBreak();
+
+      log('RAM: 9,847,291 TB / 16 GB', 'crit'); await sl(150);
+      log('ERROR: STUPIDITY_BUFFER_OVERFLOW', 'crit'); critBeep(); await sl(150);
+      log('ERROR: INT_MAX EXCEEDED', 'crit'); await sl(150);
+      log('HUMANITY.EXE STOPPED RESPONDING', 'crit'); metalGroan(); await sl(200);
+
+      // FIRE RISES
+      document.getElementById('fireBase').classList.add('rising');
+      await flash(2); explosion(); spawnSparks(innerWidth / 2, innerHeight / 2, 40);
+      spawnCrack(); spawnCrack();
+
+      log('💀💀💀 CATASTROPHIC FAILURE 💀💀💀', 'skull'); deepRumble(); await sl(200);
+      log('FIREWALL: LITERALLY A WALL OF FIRE', 'crit'); await sl(150);
+      log('COOLING SYSTEM: LAUGHING', 'crit'); glassBreak(); await sl(150);
+      log('KEYBOARD MELTING. MOUSE ON FIRE.', 'crit'); await sl(150);
+      log('MONITOR IS CRYING.', 'crit'); staticNoise(.3); await sl(200);
+
+      // INFERNO PHASE
+      document.getElementById('fireBase').classList.remove('rising');
+      document.getElementById('fireBase').classList.add('inferno');
+      document.body.classList.add('color-cycle');
+      IV.push(setInterval(() => { spawnCrack(); flash(1); glassBreak() }, 700));
+      scramble(document.getElementById('subtitleText'), '!!! EVERYTHING IS ON FIRE — PLEASE STOP !!!', 600);
+      siren(2);
+
+      log('DIVIDING BY ZERO FOR HELP...', 'err'); critBeep(); await sl(150);
+      log('RESULT: MORE FIRE', 'crit'); await sl(150);
+      log('OPENING 10,000 TABS FOR COOLING...', 'err'); await sl(150);
+      log('ALL TABS: "THIS IS FINE" MEME', 'crit'); metalGroan(); await sl(200);
+      log('SERVER ROOM: ACTUAL VOLCANO NOW', 'crit'); deepRumble(1); await sl(200);
+      log('UNPLUGGING ETHERNET — CABLE MELTED', 'crit'); await sl(150);
+      log('ASKING STACKOVERFLOW — BANNED', 'err'); staticNoise(.2); await sl(200);
+
+      await flash(3); explosion(); spawnSparks(innerWidth * .3, innerHeight * .4, 30);
+      log('EXISTENCE.SYS: CORRUPTED', 'skull'); await sl(200);
+      log('REALITY.DLL: NOT FOUND', 'skull'); glassBreak(); await sl(250);
+
+      // ══ 35-39s: COUNTDOWN ══
+      log('☢️ SYSTEM DETONATION IN...', 'crit'); siren(4);
+      const cE = document.getElementById('countdownNum'), cO = document.getElementById('countdownOverlay');
+      cO.classList.add('show');
+
+      for (let i = 5; i >= 1; i--) {
+        cE.textContent = i; countBeep(); deepRumble(.3);
+        await flash(1); spawnSparks(innerWidth / 2, innerHeight / 2, 25);
+        log(`   ${i}...`, 'crit');
+        await sl(500);
+      }
+      cE.textContent = '💥';
+      explosion(); explosion();
+      await flash(6);
+      spawnCrack(); spawnCrack(); spawnCrack(); spawnCrack(); spawnCrack();
+      log('   BOOM.', 'skull');
+
+      // White screen hold
+      document.getElementById('nukeFlash').style.transition = 'opacity .8s';
+      document.getElementById('nukeFlash').classList.add('flash');
+      powerDown();
+      await sl(1200);
+
+      // ══ 39-45s: THE SAVE ══
+      log('...', 'inf'); await sl(500);
+      log('...wait', 'inf'); staticNoise(.1); await sl(500);
+      log('"Hey. What if we just... didn\'t?" — Backup AI', 'ok');
+      await sl(300);
+
+      // --- CLEANUP ---
+      clr();
+      cO.classList.remove('show');
+      document.getElementById('nukeFlash').classList.remove('flash');
+      document.getElementById('nukeFlash').style.transition = 'opacity .3s';
+
+      // Stop ALL body animations
+      document.body.className = '';
+      document.body.classList.add('heavy-shaking');
+      document.getElementById('fireBase').className = 'fire-base';
+      document.getElementById('fireBase').style.height = '0';
+      document.getElementById('staticOverlay').style.opacity = '0';
+      document.getElementById('siren').classList.remove('on');
+      document.getElementById('alarmBanner').classList.remove('show');
+
+      // Clear all spawned elements
+      ['warningPopupContainer', 'glitchBarContainer', 'crackContainer', 'emberContainer', 'sparkContainer'].forEach(id => document.getElementById(id).innerHTML = '');
+
+      await sl(400);
+      document.body.classList.remove('heavy-shaking');
+      document.body.classList.add('shaking');
+      await sl(400);
+      document.body.className = ''; // remove ALL classes
+
+      document.getElementById('smokeOverlay').classList.remove('show');
+      document.body.classList.remove('meltdown');
+
+      log('"Yeah that works" — Everyone', 'ok');
+      await sl(300);
+
+      // Restore status dots
+      ['dot1', 'dot2', 'dot3'].forEach(d => { const e = document.getElementById(d); e.style.background = 'var(--green)'; e.style.boxShadow = '0 0 8px var(--green)'; e.style.animation = 'pulse 2s infinite' });
+      scramble(document.getElementById('s1'), 'SYSTEM: RECOVERING', 500);
+      scramble(document.getElementById('s2'), 'ETHICS: RELIEVED', 500);
+      scramble(document.getElementById('s3'), 'SANITY: RESTORED', 500);
+      ['s1', 's2', 's3'].forEach(id => document.getElementById(id).style.color = '');
+      scramble(document.getElementById('subtitleText'), 'GEOPOLITICAL LOGIC-BASED ANTI-LUNACY SYSTEM — v4.2.0', 600);
+
+      // Reset wild stats
+      ['wsv1', 'wsv2', 'wsv3', 'wsv4'].forEach(el => { const e = document.getElementById(el); e.textContent = '0'; e.className = 'wild-stat-val' });
+      document.getElementById('wsv3').textContent = '37°'; document.getElementById('wsv4').textContent = '0%';
+      ['ws1', 'ws2', 'ws3', 'ws4'].forEach(id => document.getElementById(id).classList.remove('panic'));
+
+      // Reset threat
+      fill.classList.remove('overflow');
+      document.getElementById('threatGauge').classList.remove('fat');
+      label.classList.remove('huge');
+      fill.style.width = '0%'; fill.style.background = 'var(--green)';
+      label.textContent = '0%'; label.style.color = 'var(--green)';
+      label.style.animation = 'none'; // kill any lingering glitch
+      status.textContent = '✅ THREAT NEUTRALIZED'; status.style.color = 'var(--green)';
+      document.getElementById('tempNeedle').style.left = '5%';
+
+      // Reset diplo bars
+      ['dbTrust', 'dbDecep', 'dbSanity', 'dbPeace', 'dbCPU', 'dbPanic'].forEach(id => document.getElementById(id).classList.remove('fat'));
+      [['dTrust', 'dTrustVal', 95], ['dDecep', 'dDecepVal', 2], ['dSanity', 'dSanityVal', 100], ['dPeace', 'dPeaceVal', 88], ['dCPU', 'dCPUVal', 12], ['dPanic', 'dPanicVal', 0]].forEach(([f, v, p]) => { document.getElementById(f).style.width = p + '%'; document.getElementById(v).textContent = p + '%'; document.getElementById(v).style.color = 'var(--green)' });
+
+      // ★★★ FIX: Reset ALL checklist items — remove panic animations ★★★
+      checks.forEach(([id, cls, icon, panic]) => {
+        const el = document.getElementById(id);
+        // Force remove ALL animation classes
+        el.className = '';
+        el.style.animation = 'none';
+        el.offsetHeight; // force reflow to reset animation state
+        el.style.animation = '';
+        if (cls === 'pass') {
+          el.className = 'done-pass';
+          el.querySelector('.check-icon').textContent = '✓';
+        } else {
+          el.className = 'done-fail';
+          el.querySelector('.check-icon').textContent = '✗';
+        }
+      });
+
+      // Reset panel borders
+      document.querySelectorAll('.panel').forEach(p => { p.style.animation = 'none'; p.style.borderColor = ''; p.style.boxShadow = '' });
+
+      victoryChime();
+      log('═══════════════════════════════════════════', 'ok');
+      log('  🕊️  OPERATION BLOCKED PERMANENTLY  🕊️', 'ok');
+      log('═══════════════════════════════════════════', 'ok');
+      await sl(200);
+      log('Alternative: Literally anything else', 'ok'); tinyTick();
+      log('Suggested: Diplomacy, pizza, group hug', 'ok'); tinyTick();
+      await sl(200);
+      log('✓ World saved. Ethics module booking therapy.', 'ok'); bootBeep();
+      log('✓ Sending invoice for emotional damages.', 'ok'); bootBeep();
+
+      btn.className = 'big-btn done'; btn.style.animation = 'none'; btn.textContent = '✓ WORLD SAVED (BARELY)';
+
+      document.getElementById('verdict').innerHTML = `
+    <span style="color:var(--green);font-size:20px">✓ NUCLEAR WAR PREVENTED</span><br>
+    <span style="color:var(--amber);font-size:11px">System nearly detonated from the sheer audacity of this plan</span><br><br>
+    <span style="color:var(--text);font-size:12px">Recommendation: Trade agreements, cultural exchanges,<br>or at minimum a strongly worded letter.</span><br><br>
+    <span style="color:var(--dim);font-size:10px">Prevention: $0 &nbsp;|&nbsp; Not preventing: Everything &nbsp;|&nbsp; Therapy: $∞ &nbsp;|&nbsp; Fire damage: $∞²</span>`;
+      document.getElementById('verdict').classList.add('show');
+    }
+  </script>
+</body>
+
+</html>
